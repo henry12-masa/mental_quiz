@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メンタル強度診断クイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#020617,#0f766e,#1e3a8a);
+  color:#fff;
+}
+.wrap{max-width:900px;margin:auto;padding:20px}
+header{text-align:center;padding:28px 10px}
+h1{font-size:32px;margin:0 0 10px}
+.card{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  backdrop-filter:blur(12px);
+}
+.ad{margin:18px 0;background:rgba(255,255,255,.08);padding:10px;border-radius:14px}
+.progress{height:12px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin:16px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#38bdf8,#facc15);transition:.3s}
+.qno{color:#bbf7d0;font-weight:800}
+.question{font-size:24px;font-weight:900;line-height:1.5;margin:14px 0 22px}
+.options{display:grid;gap:12px}
+button{
+  border:none;
+  cursor:pointer;
+  border-radius:16px;
+  padding:16px;
+  font-size:16px;
+  font-weight:800;
+}
+.option{background:#fff;color:#111827;text-align:left}
+.option:hover{transform:translateY(-2px);background:#dcfce7}
+.start,.restart{
+  background:linear-gradient(135deg,#22c55e,#38bdf8);
+  color:#052e16;
+  width:100%;
+  margin-top:18px;
+}
+.result{text-align:center}
+.score{font-size:56px;font-weight:900;color:#bbf7d0}
+.badge{
+  display:inline-block;
+  padding:8px 16px;
+  border-radius:999px;
+  background:#fff;
+  color:#111827;
+  font-weight:900;
+  margin:10px 0;
+}
+.hidden{display:none}
+.small{opacity:.9;line-height:1.8}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header>
+  <h1>メンタル強度診断クイズ</h1>
+  <p>あなたはプレッシャーにどれくらい強い？</p>
+</header>
+
+<div class="ad">
+  <!-- UIゲーム -->
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8398161859137802"
+       data-ad-slot="6325875393"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>
+       (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+<main class="card">
+  <div id="startScreen">
+    <h2>あなたのメンタル強度を診断</h2>
+    <p class="small">
+      全30問。直感で選んでください。<br>
+      回答すると自動で次の問題へ進みます。
+    </p>
+    <button class="start" onclick="startQuiz()">診断スタート</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="qno" id="qno"></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden result">
+    <h2>診断結果</h2>
+    <div class="score" id="score"></div>
+    <div class="badge" id="rank"></div>
+    <p class="small" id="comment"></p>
+    <button class="restart" onclick="restartQuiz()">もう一度診断する</button>
+  </div>
+</main>
+</div>
+
+<script>
+const questions = [
+  {q:"失敗した直後、あなたは？",a:[["原因を見て次に活かす",3],["少し落ち込むが切り替える",2],["かなり引きずる",1],["もうやめたくなる",0]]},
+  {q:"人前で発表することになったら？",a:[["準備すればいける",3],["緊張するけど頑張る",2],["できれば避けたい",1],["絶対無理",0]]},
+  {q:"批判された時の反応は？",a:[["必要な部分だけ受け取る",3],["一度落ち込んで考える",2],["かなり気にする",1],["全部否定された気分になる",0]]},
+  {q:"忙しい日が続いたら？",a:[["優先順位を決める",3],["休みながら進める",2],["焦ってミスが増える",1],["何も手につかなくなる",0]]},
+  {q:"予定外のトラブルが起きたら？",a:[["まずできることを探す",3],["少し焦るが対応する",2],["パニック気味になる",1],["誰かに丸投げしたくなる",0]]},
+  {q:"周りと比べて落ち込むことは？",a:[["ほとんどない",3],["たまにある",2],["よくある",1],["かなり多い",0]]},
+  {q:"苦手なことに挑戦する時は？",a:[["小さく始める",3],["誰かに相談してやる",2],["先延ばししがち",1],["最初から避ける",0]]},
+  {q:"嫌なことを言われたら？",a:[["距離を置いて冷静に考える",3],["少し気にする",2],["ずっと思い出す",1],["深く傷ついて動けない",0]]},
+  {q:"大事な勝負前の気持ちは？",a:[["やることをやるだけ",3],["緊張するが集中できる",2],["不安が強い",1],["逃げたくなる",0]]},
+  {q:"ミスを指摘された時は？",a:[["修正点が分かって助かる",3],["恥ずかしいが直す",2],["かなり落ち込む",1],["責められた気がする",0]]},
+  {q:"一人で問題を抱えた時は？",a:[["整理して相談する",3],["少し悩んで動く",2],["抱え込みやすい",1],["何もできなくなる",0]]},
+  {q:"新しい環境に入る時は？",a:[["楽しみもある",3],["不安だけど慣れると思う",2],["かなり緊張する",1],["できれば避けたい",0]]},
+  {q:"嫌な出来事からの回復は？",a:[["早い方",3],["普通",2],["遅め",1],["かなり引きずる",0]]},
+  {q:"プレッシャーがある方が？",a:[["燃える",3],["少し集中できる",2],["苦手",1],["潰れそうになる",0]]},
+  {q:"自分に自信はある？",a:[["かなりある",3],["少しある",2],["あまりない",1],["ほとんどない",0]]},
+  {q:"周りから反対されたら？",a:[["理由を聞いて判断する",3],["迷うが考える",2],["かなり不安になる",1],["すぐ諦める",0]]},
+  {q:"怒られた日の夜は？",a:[["反省して寝る",3],["少し考える",2],["何度も思い出す",1],["眠れないほど落ち込む",0]]},
+  {q:"難しい課題を任されたら？",a:[["分解して進める",3],["できる範囲からやる",2],["不安で手が止まる",1],["無理だと思う",0]]},
+  {q:"他人の機嫌が悪い時は？",a:[["自分のせいと決めつけない",3],["少し気になる",2],["かなり気を使う",1],["自分が悪いと思い込む",0]]},
+  {q:"結果が出ない時期は？",a:[["改善して続ける",3],["少し休んで続ける",2],["やる気が落ちる",1],["すぐ諦めたくなる",0]]},
+  {q:"不安なことがある時は？",a:[["紙に書いて整理する",3],["誰かに話す",2],["ずっと考える",1],["悪い想像が止まらない",0]]},
+  {q:"人に嫌われることについて？",a:[["全員に好かれなくていい",3],["少し気になる",2],["かなり怖い",1],["絶対避けたい",0]]},
+  {q:"緊急対応が必要な時は？",a:[["落ち着いて優先順位を決める",3],["焦るが動ける",2],["判断が遅れる",1],["頭が真っ白になる",0]]},
+  {q:"過去の失敗について？",a:[["今の経験になっている",3],["たまに思い出す",2],["よく後悔する",1],["ずっと苦しい",0]]},
+  {q:"苦手な人と関わる時は？",a:[["必要最低限で対応する",3],["少し疲れるが対応する",2],["かなりストレス",1],["避け続けたい",0]]},
+  {q:"自分の弱点について？",a:[["改善ポイントだと思う",3],["少し気にしている",2],["隠したい",1],["強くコンプレックス",0]]},
+  {q:"忙しい時に頼まれごとをされたら？",a:[["無理なら断る",3],["調整して対応する",2],["断れず抱える",1],["全部背負って限界になる",0]]},
+  {q:"大きな目標を立てた時は？",a:[["小さな行動に分ける",3],["できるところから始める",2],["途中で不安になる",1],["最初から無理と思う",0]]},
+  {q:"周囲が焦っている時は？",a:[["自分は落ち着こうとする",3],["少し影響される",2],["一緒に焦る",1],["完全に飲まれる",0]]},
+  {q:"あなたに近いのは？",a:[["折れても戻れるタイプ",3],["少し休めば戻れるタイプ",2],["傷つきやすいタイプ",1],["かなり繊細なタイプ",0]]}
+];
+
+let current = 0;
+let score = 0;
+
+function startQuiz(){
+  current = 0;
+  score = 0;
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("qno").textContent = `Q${current+1} / ${questions.length}`;
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("bar").style.width = `${(current/questions.length)*100}%`;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.a.forEach(item=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = item[0];
+    btn.onclick = () => answer(item[1]);
+    options.appendChild(btn);
+  });
+}
+
+function answer(point){
+  score += point;
+  current++;
+
+  if(current < questions.length){
+    setTimeout(showQuestion, 300);
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  const max = questions.length * 3;
+  const percent = Math.round(score / max * 100);
+
+  document.getElementById("score").textContent = percent + "点";
+
+  let rank, comment;
+
+  if(percent >= 85){
+    rank = "鋼メンタルタイプ";
+    comment = "かなりメンタルが強いタイプです。失敗や批判を受けても、冷静に受け止めて次に進めます。";
+  }else if(percent >= 70){
+    rank = "安定メンタルタイプ";
+    comment = "プレッシャーに比較的強く、多少のトラブルでは崩れにくいタイプです。";
+  }else if(percent >= 50){
+    rank = "普通メンタルタイプ";
+    comment = "強い時と弱い時の差があるタイプです。休み方や切り替え方を持つとさらに安定します。";
+  }else if(percent >= 30){
+    rank = "繊細メンタルタイプ";
+    comment = "人の言葉や失敗を深く受け止めやすいタイプです。無理せず、抱え込まない工夫が大切です。";
+  }else{
+    rank = "ガラスメンタルタイプ";
+    comment = "かなり繊細で、プレッシャーを強く感じやすいタイプです。まずは小さな成功体験を積むことから始めましょう。";
+  }
+
+  document.getElementById("rank").textContent = rank;
+  document.getElementById("comment").textContent = comment;
+}
+
+function restartQuiz(){
+  startQuiz();
+}
+</script>
+</body>
+</html>
